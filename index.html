@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Year Mart</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-NV65NXV9');</script>
+  <!-- End Google Tag Manager -->
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap');
+    body { font-family: 'Pretendard', -apple-system, sans-serif; }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="selection:bg-teal-200 selection:text-teal-900">
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NV65NXV9"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // --- 아이콘 컴포넌트 (SVG) ---
+    const SearchIcon = ({ size=24, className="", onClick }) => (
+      <svg onClick={onClick} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    );
+    const UserIcon = ({ size=24, className="", onClick }) => (
+      <svg onClick={onClick} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    );
+    const ShoppingBagIcon = ({ size=24, className="", onClick }) => (
+      <svg onClick={onClick} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+    );
+    const HeartIcon = ({ size=24, className="", fill="none", onClick }) => (
+      <svg onClick={onClick} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+    );
+    const XIcon = ({ size=24, className="", onClick }) => (
+      <svg onClick={onClick} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    );
+    const MinusIcon = ({ size=24, className="", onClick }) => (
+      <svg onClick={onClick} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    );
+    const PlusIcon = ({ size=24, className="", onClick }) => (
+      <svg onClick={onClick} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    );
+    const ChevronRightIcon = ({ size=24, className="", onClick }) => (
+      <svg onClick={onClick} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="9 18 15 12 9 6"></polyline></svg>
+    );
+
+    function App() {
+      // --- 상태 관리 (로컬 스토리지 연동) ---
+      
+      const [currentView, setCurrentView] = useState('product'); 
+      
+      // 1. 회원가입 유저 목록을 로컬 스토리지에서 불러오기
+      const [registeredUsers, setRegisteredUsers] = useState(() => {
+        const savedUsers = localStorage.getItem('yearMart_users');
+        return savedUsers ? JSON.parse(savedUsers) : [];
+      });
+
+      // 2. 현재 로그인된 유저 정보를 로컬 스토리지에서 불러오기
+      const [user, setUser] = useState(() => {
+        const savedUser = localStorage.getItem('yearMart_currentUser');
+        return savedUser ? JSON.parse(savedUser) : null;
+      });
+      const isLoggedIn = !!user; // user 객체가 있으면 true, 없으면 false
+
+      // 3. 장바구니와 찜목록도 로컬 스토리지에서 불러오기
+      const [cartItems, setCartItems] = useState(() => {
+        const savedCart = localStorage.getItem('yearMart_cart');
+        return savedCart ? JSON.parse(savedCart) : [];
+      });
+      const [wishlist, setWishlist] = useState(() => {
+        const savedWishlist = localStorage.getItem('yearMart_wishlist');
+        return savedWishlist ? JSON.parse(savedWishlist) : [];
+      });
+
+      const [quantity, setQuantity] = useState(1);
+      const [isSearchOpen, setIsSearchOpen] = useState(false);
+      const [searchQuery, setSearchQuery] = useState('');
+      const [isPaymentPopupOpen, setIsPaymentPopupOpen] = useState(false);
+
+      // --- 데이터 변경 시 로컬 스토리지에 자동 저장 (useEffect 활용) ---
+      useEffect(() => {
+        localStorage.setItem('yearMart_users', JSON.stringify(registeredUsers));
+      }, [registeredUsers]);
+
+      useEffect(() => {
+        if (user) {
+          localStorage.setItem('yearMart_currentUser', JSON.stringify(user));
+        } else {
+          localStorage.removeItem('yearMart_currentUser');
+        }
+      }, [user]);
+
+      useEffect(() => {
+        localStorage.setItem('yearMart_cart', JSON.stringify(cartItems));
+      }, [cartItems]);
+
+      useEffect(() => {
+        localStorage.setItem('yearMart_wishlist', JSON.stringify(wishlist));
+      }, [wishlist]);
+
+
+      // --- 더미 데이터 (Product Info) ---
+      const productInfo = {
+        id: 1,
+        name: 'YEAR JELLY BEAR EDITION',
+        originalPrice: 1500,
+        price: 1000,
+        shipping: '2,500원 (50,000원 이상 구매 시 무료)',
+        imageUrl: 'https://alternative-tan-gswclwxhzz.edgeone.app/Gemini_Generated_Image_xkoat0xkoat0xkoa%20(2).png'
+      };
+
+      // --- 네비게이션 함수 ---
+      const goHome = () => setCurrentView('product');
+      const goLogin = () => setCurrentView('login');
+      const goSignup = () => setCurrentView('signup');
+      const goProfile = () => {
+        if (isLoggedIn) setCurrentView('profile');
+        else goLogin();
+      };
+      const goCart = () => setCurrentView('cart');
+
+      // --- 장바구니 & 찜하기 기능 ---
+      const handleAddToCart = () => {
+        setCartItems(prev => [...prev, { ...productInfo, qty: quantity }]);
+        alert('장바구니에 담겼습니다!');
+      };
+
+      const handleToggleWishlist = () => {
+        if (!isLoggedIn) {
+          alert('로그인이 필요한 기능입니다.');
+          goLogin();
+          return;
+        }
+        const isAlreadyLiked = wishlist.some(item => item.id === productInfo.id);
+        if (isAlreadyLiked) {
+          setWishlist(wishlist.filter(item => item.id !== productInfo.id));
+        } else {
+          setWishlist([...wishlist, productInfo]);
+        }
+      };
+
+      const isLiked = wishlist.some(item => item.id === productInfo.id);
+
+      // --- 결제 기능 ---
+      const handleBuyNow = () => {
+        if (!isLoggedIn) {
+          alert('로그인 후 구매 가능합니다.');
+          goLogin();
+          return;
+        }
+        setIsPaymentPopupOpen(true);
+      };
+
+      // --- 스크롤 기능 ---
+      const scrollToSection = (id) => {
+        const element = document.getElementById(id);
+        if (element) {
+          const yOffset = -120; 
+          const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+      };
+
+      // -------------------------------------------------------------
+      // 1. 헤더 컴포넌트
+      // -------------------------------------------------------------
+      const Header = () => (
+        <header className="sticky top-0 bg-white z-50 border-b border-gray-100 shadow-sm">
+          <div className="max-w-6xl mx-auto px-4 h-20 flex items-center justify-between">
+            <div className="w-1/3 flex items-center">
+              {isSearchOpen && (
+                <div className="flex items-center bg-gray-100 rounded-full px-4 py-2 w-full max-w-xs transition-all">
+                  <SearchIcon size={18} className="text-gray-400" />
+                  <input 
+                    type="text" 
+                    placeholder="어떤 피규어를 찾으시나요?" 
+                    className="bg-transparent border-none outline-none ml-2 w-full text-sm"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                  <XIcon size={18} className="text-gray-400 cursor-pointer ml-2" onClick={() => setIsSearchOpen(false)} />
+                </div>
+              )}
+            </div>
+
+            <div className="w-1/3 flex justify-center cursor-pointer" onClick={goHome}>
+              <h1 className="text-3xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-sky-400 drop-shadow-sm" style={{ fontFamily: "'Nunito', sans-serif" }}>
+                Year Mart
+              </h1>
+            </div>
+
+            <div className="w-1/3 flex justify-end gap-5 items-center text-gray-800">
+              {!isSearchOpen && <SearchIcon size={24} className="cursor-pointer hover:text-teal-500 transition-colors" onClick={() => setIsSearchOpen(true)} />}
+              <UserIcon size={24} className="cursor-pointer hover:text-teal-500 transition-colors" onClick={goProfile} />
+              <div className="relative cursor-pointer hover:text-teal-500 transition-colors" onClick={goCart}>
+                <ShoppingBagIcon size={24} />
+                {cartItems.length > 0 && (
+                  <span className="absolute -bottom-1 -right-2 bg-red-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center shadow-sm">
+                    {cartItems.length}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </header>
+      );
+
+      // -------------------------------------------------------------
+      // 2. 메인 상품 상세 페이지
+      // -------------------------------------------------------------
+      const ProductDetail = () => (
+        <div className="max-w-6xl mx-auto px-4 py-10">
+          <div className="text-xs text-gray-400 mb-8 flex items-center gap-2 justify-end">
+            <span>홈</span> <ChevronRightIcon size={12}/> 
+            <span>Tops</span> <ChevronRightIcon size={12}/> 
+            <span className="font-bold text-gray-800">피규어/장난감</span>
+          </div>
+
+          <div className="flex flex-col md:flex-row gap-12">
+            <div className="w-full md:w-1/2 relative group">
+              <div className="aspect-square bg-gray-50 border border-gray-100 rounded-xl overflow-hidden flex items-center justify-center relative shadow-sm">
+                <img 
+                  src={productInfo.imageUrl} 
+                  alt="상품 이미지" 
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.target.onerror = null; 
+                    e.target.src = "https://creepy-indigo-wxhlaib0qa.edgeone.app/Gemini_Generated_Image_xkoat0xkoat0xkoa%20(2).png";
+                  }}
+                />
+                <button className="absolute bottom-4 right-4 bg-black/70 text-white text-xs px-3 py-1.5 rounded-full backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity">
+                  🔍 마우스를 올려보세요
+                </button>
+                <button 
+                  onClick={handleToggleWishlist}
+                  className="absolute top-4 left-4 p-2 bg-white/80 rounded-full shadow-sm hover:bg-white transition-colors"
+                >
+                  <HeartIcon size={20} className={isLiked ? "text-red-500" : "text-gray-400"} fill={isLiked ? "currentColor" : "none"} />
+                </button>
+              </div>
+            </div>
+
+            <div className="w-full md:w-1/2 flex flex-col justify-center">
+              <h2 className="text-3xl font-bold text-gray-900 mb-6">{productInfo.name}</h2>
+              
+              <div className="space-y-4 text-sm mb-8 border-b border-gray-200 pb-8">
+                <div className="flex justify-between">
+                  <span className="text-gray-500 w-32">소비자가</span>
+                  <span className="text-gray-400 line-through">{productInfo.originalPrice.toLocaleString()}원</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-800 font-bold w-32">판매가</span>
+                  <span className="text-2xl font-extrabold text-teal-600">{productInfo.price.toLocaleString()}원</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-500 w-32">배송방법</span>
+                  <span className="text-gray-800">택배</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-500 w-32">배송비</span>
+                  <span className="text-gray-800">{productInfo.shipping}</span>
+                </div>
+              </div>
+
+              <div className="flex justify-between items-center border border-gray-200 rounded-lg p-4 mb-6 bg-gray-50">
+                <span className="text-sm font-medium text-gray-700">{productInfo.name}</span>
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center bg-white border border-gray-200 rounded-md">
+                    <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="p-2 hover:bg-gray-50"><MinusIcon size={14}/></button>
+                    <span className="w-8 text-center text-sm font-bold">{quantity}</span>
+                    <button onClick={() => setQuantity(quantity + 1)} className="p-2 hover:bg-gray-50"><PlusIcon size={14}/></button>
+                  </div>
+                  <span className="font-bold w-20 text-right">{(productInfo.price * quantity).toLocaleString()}원</span>
+                </div>
+              </div>
+
+              <div className="flex justify-between items-end mb-8">
+                <span className="text-sm font-bold text-gray-500">TOTAL (QUANTITY)</span>
+                <div className="text-right">
+                  <span className="text-3xl font-black text-gray-900">{(productInfo.price * quantity).toLocaleString()}원</span>
+                  <span className="text-sm text-gray-500 ml-1">({quantity}개)</span>
+                </div>
+              </div>
+
+              <div className="flex gap-2">
+                <button 
+                  onClick={handleBuyNow}
+                  className="flex-[2] bg-gray-900 text-white font-bold py-4 rounded-lg hover:bg-gray-800 transition-colors shadow-lg"
+                >
+                  BUY IT NOW
+                </button>
+                <button 
+                  onClick={handleAddToCart}
+                  className="flex-1 bg-white border-2 border-gray-200 text-gray-800 font-bold py-4 rounded-lg hover:border-teal-400 hover:text-teal-500 transition-colors"
+                >
+                  CART
+                </button>
+                <button 
+                  onClick={handleToggleWishlist}
+                  className="flex-1 bg-white border-2 border-gray-200 text-gray-800 font-bold py-4 rounded-lg flex items-center justify-center hover:bg-gray-50 transition-colors"
+                >
+                  <HeartIcon size={20} className={isLiked ? "text-red-500" : "text-gray-600"} fill={isLiked ? "currentColor" : "none"} />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="sticky top-20 bg-white/90 backdrop-blur-md z-40 border-y border-gray-200 mt-20 flex">
+            {['상세정보:details', '상품후기:reviews', '상품문의:qna'].map((tab) => {
+              const [label, id] = tab.split(':');
+              return (
+                <button 
+                  key={id}
+                  onClick={() => scrollToSection(id)}
+                  className="flex-1 py-4 text-center text-sm font-bold text-gray-600 hover:text-teal-500 hover:bg-teal-50/50 transition-colors border-r last:border-r-0"
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div id="details" className="py-32 border-b border-gray-100 flex flex-col items-center min-h-[600px]">
+            <h3 className="text-2xl font-black mb-10 text-gray-800">상세정보</h3>
+            <p className="text-gray-500 text-center leading-relaxed">
+              Year Mart에서만 만나볼 수 있는 한정판 귀여운 피규어입니다.<br/>
+              책상 위에 올려두면 하루 종일 기분이 상쾌해질 거예요!<br/><br/>
+              (이곳에 상세 이미지들이 길게 나열됩니다.)
+            </p>
+          </div>
+          <div id="reviews" className="py-32 border-b border-gray-100 min-h-[400px]">
+            <h3 className="text-2xl font-black mb-10 text-center text-gray-800">상품후기 (0)</h3>
+            <div className="text-center text-gray-400 py-20 bg-gray-50 rounded-xl">
+              아직 작성된 후기가 없습니다. 첫 번째 후기를 남겨주세요!
+            </div>
+          </div>
+          <div id="qna" className="py-32 min-h-[400px]">
+            <h3 className="text-2xl font-black mb-10 text-center text-gray-800">상품문의</h3>
+            <div className="text-center text-gray-400 py-20 bg-gray-50 rounded-xl">
+              상품에 대해 궁금한 점이 있으신가요?
+              <br/><button className="mt-4 px-6 py-2 border border-gray-300 rounded-full text-sm hover:bg-white transition-colors">문의하기</button>
+            </div>
+          </div>
+        </div>
+      );
+
+      // -------------------------------------------------------------
+      // 3. 로그인 / 회원가입 / 프로필 / 장바구니 페이지
+      // -------------------------------------------------------------
+      const LoginView = () => {
+        const [loginId, setLoginId] = useState('');
+        const [loginPw, setLoginPw] = useState('');
+
+        const handleLoginSubmit = () => {
+          const matchedUser = registeredUsers.find(
+            (u) => u.id === loginId && u.password === loginPw
+          );
+
+          if (matchedUser) {
+            setUser(matchedUser); // 로그인 상태로 변경 (useEffect가 로컬스토리지에 자동 저장함)
+            goHome();
+          } else {
+            alert('아이디 또는 비밀번호가 일치하지 않거나 존재하지 않는 계정입니다. \n(회원가입을 먼저 진행해주세요)');
+          }
+        };
+
+        return (
+          <div className="max-w-md mx-auto px-4 py-20 min-h-[60vh] flex flex-col justify-center">
+            <h2 className="text-3xl font-black text-center mb-8 text-gray-800">LOGIN</h2>
+            <input 
+              type="text" 
+              placeholder="아이디" 
+              value={loginId}
+              onChange={(e) => setLoginId(e.target.value)}
+              className="w-full p-4 border border-gray-200 rounded-t-lg focus:outline-none focus:border-teal-400" 
+            />
+            <input 
+              type="password" 
+              placeholder="비밀번호" 
+              value={loginPw}
+              onChange={(e) => setLoginPw(e.target.value)}
+              className="w-full p-4 border border-gray-200 border-t-0 rounded-b-lg focus:outline-none focus:border-teal-400 mb-6" 
+            />
+            <button 
+              onClick={handleLoginSubmit}
+              className="w-full bg-teal-500 text-white font-bold py-4 rounded-lg hover:bg-teal-600 transition-colors shadow-md"
+            >
+              로그인
+            </button>
+            <div className="mt-6 flex justify-center gap-4 text-sm text-gray-500">
+              <span>아이디 찾기</span> | <span>비밀번호 찾기</span> | 
+              <button onClick={goSignup} className="font-bold text-gray-800 hover:text-teal-500">회원가입하기</button>
+            </div>
+          </div>
+        );
+      };
+
+      const SignupView = () => {
+        const [signupId, setSignupId] = useState('');
+        const [signupPw, setSignupPw] = useState('');
+        const [signupName, setSignupName] = useState('');
+        const [signupEmail, setSignupEmail] = useState('');
+
+        const handleSignupSubmit = () => {
+          if (!signupId || !signupPw || !signupName) {
+            alert('아이디, 비밀번호, 이름은 필수 입력 항목입니다.');
+            return;
+          }
+
+          const isDuplicate = registeredUsers.some(u => u.id === signupId);
+          if (isDuplicate) {
+            alert('이미 존재하는 아이디입니다. 다른 아이디를 입력해주세요.');
+            return;
+          }
+
+          const newUser = { id: signupId, password: signupPw, name: signupName, email: signupEmail };
+          setRegisteredUsers([...registeredUsers, newUser]); // 상태 변경 시 useEffect가 로컬스토리지에 저장
+          
+          alert(`${signupName}님, 회원가입이 완료되었습니다! 이제 로그인해주세요.`);
+          goLogin();
+        };
+
+        return (
+          <div className="max-w-md mx-auto px-4 py-20 min-h-[60vh] flex flex-col justify-center">
+            <h2 className="text-3xl font-black text-center mb-8 text-gray-800">JOIN US</h2>
+            <div className="space-y-3 mb-8">
+              <input 
+                type="text" 
+                placeholder="아이디 (영문소문자/숫자, 4~16자)" 
+                value={signupId}
+                onChange={(e) => setSignupId(e.target.value)}
+                className="w-full p-4 border border-gray-200 rounded-lg outline-none focus:border-teal-400" 
+              />
+              <input 
+                type="password" 
+                placeholder="비밀번호 (영문 대소문자/숫자/특수문자 중 2가지 이상 조합, 8자~16자)" 
+                value={signupPw}
+                onChange={(e) => setSignupPw(e.target.value)}
+                className="w-full p-4 border border-gray-200 rounded-lg outline-none focus:border-teal-400" 
+              />
+              <input 
+                type="text" 
+                placeholder="이름" 
+                value={signupName}
+                onChange={(e) => setSignupName(e.target.value)}
+                className="w-full p-4 border border-gray-200 rounded-lg outline-none focus:border-teal-400" 
+              />
+              <input 
+                type="email" 
+                placeholder="이메일" 
+                value={signupEmail}
+                onChange={(e) => setSignupEmail(e.target.value)}
+                className="w-full p-4 border border-gray-200 rounded-lg outline-none focus:border-teal-400" 
+              />
+            </div>
+            <button 
+              onClick={handleSignupSubmit}
+              className="w-full bg-gray-900 text-white font-bold py-4 rounded-lg hover:bg-gray-800 transition-colors"
+            >
+              회원가입 완료
+            </button>
+          </div>
+        );
+      };
+
+      const ProfileView = () => (
+        <div className="max-w-4xl mx-auto px-4 py-20 min-h-[60vh]">
+          <div className="flex justify-between items-center mb-10 border-b pb-4">
+            <h2 className="text-3xl font-black text-gray-800">MY PAGE</h2>
+            <button onClick={() => { setUser(null); goHome(); }} className="text-sm text-gray-500 underline">로그아웃</button>
+          </div>
+          
+          <div className="bg-teal-50 p-6 rounded-xl mb-12 flex items-center gap-4">
+            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center text-teal-500 shadow-sm"><UserIcon size={32}/></div>
+            <div>
+              <p className="text-gray-800 font-bold text-lg"><span className="text-teal-600">{user?.name}</span>님, 반가워요!</p>
+              <p className="text-sm text-gray-500">아이디: {user?.id} | Year Mart와 함께 귀여운 하루 보내세요.</p>
+            </div>
+          </div>
+
+          <h3 className="text-xl font-bold mb-6 flex items-center gap-2"><HeartIcon className="text-red-500" fill="currentColor" size={20}/> 내가 좋아요 한 목록</h3>
+          {wishlist.length === 0 ? (
+            <div className="py-20 text-center text-gray-400 bg-gray-50 rounded-xl">찜한 상품이 없습니다.</div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {wishlist.map((item, idx) => (
+                <div key={idx} className="border border-gray-200 rounded-lg p-4 cursor-pointer hover:shadow-md transition-shadow" onClick={goHome}>
+                  <div className="aspect-square bg-gray-100 rounded-md mb-3 overflow-hidden">
+                     <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" onError={(e) => { e.target.onerror = null; e.target.src = "https://images.unsplash.com/photo-1608889175123-8ee362201f81?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"; }} />
+                  </div>
+                  <p className="text-sm font-bold text-gray-800 line-clamp-1">{item.name}</p>
+                  <p className="text-teal-600 font-extrabold mt-1">{item.price.toLocaleString()}원</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+
+      const CartView = () => (
+        <div className="max-w-4xl mx-auto px-4 py-20 min-h-[60vh]">
+          <h2 className="text-3xl font-black text-center mb-10 text-gray-800">SHOPPING CART</h2>
+          {cartItems.length === 0 ? (
+            <div className="py-32 text-center text-gray-400 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+              <ShoppingBagIcon size={48} className="mx-auto mb-4 text-gray-300" />
+              장바구니가 비어 있습니다.
+              <br/><button onClick={goHome} className="mt-6 bg-teal-500 text-white px-6 py-2 rounded-full text-sm font-bold shadow-md">쇼핑 계속하기</button>
+            </div>
+          ) : (
+            <div>
+              <table className="w-full text-left border-t-2 border-gray-900 mb-8">
+                <thead className="bg-gray-50 text-sm">
+                  <tr>
+                    <th className="py-4 px-4">상품정보</th>
+                    <th className="py-4 px-4 text-center">수량</th>
+                    <th className="py-4 px-4 text-right">상품금액</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {cartItems.map((item, idx) => (
+                    <tr key={idx}>
+                      <td className="py-4 px-4 flex items-center gap-4">
+                        <div className="w-16 h-16 bg-gray-100 rounded overflow-hidden">
+                           <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover" onError={(e) => { e.target.onerror = null; e.target.src = "https://images.unsplash.com/photo-1608889175123-8ee362201f81?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"; }} />
+                        </div>
+                        <span className="font-medium text-sm">{item.name}</span>
+                      </td>
+                      <td className="py-4 px-4 text-center">{item.qty}개</td>
+                      <td className="py-4 px-4 text-right font-bold">{(item.price * item.qty).toLocaleString()}원</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="flex justify-end mb-8">
+                <div className="w-full md:w-1/2 bg-gray-50 p-6 rounded-xl border border-gray-200">
+                   <div className="flex justify-between mb-2"><span className="text-gray-500">총 상품금액</span><span>{cartItems.reduce((acc, item) => acc + item.price * item.qty, 0).toLocaleString()}원</span></div>
+                   <div className="flex justify-between mb-4 border-b pb-4"><span className="text-gray-500">배송비</span><span>2,500원</span></div>
+                   <div className="flex justify-between items-center">
+                     <span className="font-bold text-gray-800">총 결제금액</span>
+                     <span className="text-2xl font-black text-teal-600">{(cartItems.reduce((acc, item) => acc + item.price * item.qty, 0) + 2500).toLocaleString()}원</span>
+                   </div>
+                </div>
+              </div>
+              <button className="w-full bg-gray-900 text-white font-bold py-4 rounded-lg hover:bg-gray-800 text-lg shadow-lg">
+                전체상품 주문하기
+              </button>
+            </div>
+          )}
+        </div>
+      );
+
+      // -------------------------------------------------------------
+      // 4. 결제 모달 팝업
+      // -------------------------------------------------------------
+      const PaymentPopup = () => {
+        if (!isPaymentPopupOpen) return null;
+        const totalPrice = (productInfo.price * quantity) + 2500; 
+        
+        return (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
+              <div className="bg-gray-900 text-white p-4 flex justify-between items-center">
+                <h3 className="font-bold text-lg">카드 결제</h3>
+                <button onClick={() => setIsPaymentPopupOpen(false)}><XIcon size={20} /></button>
+              </div>
+              <div className="p-6">
+                <div className="flex justify-between items-center mb-6 bg-teal-50 rounded-xl p-4 border border-teal-100">
+                  <span className="text-teal-800 font-bold">총 결제 금액</span>
+                  <span className="text-2xl font-black text-teal-600">{totalPrice.toLocaleString()}원</span>
+                </div>
+
+                <div className="space-y-4 mb-6">
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">카드 번호</label>
+                    <input type="text" placeholder="0000 0000 0000 0000" className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-teal-400" maxLength="19" />
+                  </div>
+                  <div className="flex gap-4">
+                    <div className="flex-1">
+                      <label className="block text-sm font-bold text-gray-700 mb-1">유효기간 (MM/YY)</label>
+                      <input type="text" placeholder="MM/YY" className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-teal-400" maxLength="5" />
+                    </div>
+                    <div className="flex-1">
+                      <label className="block text-sm font-bold text-gray-700 mb-1">CVC</label>
+                      <input type="password" placeholder="123" className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-teal-400" maxLength="3" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">카드 소유자 이름</label>
+                    <input type="text" placeholder="HONG GILDONG" className="w-full p-3 border border-gray-200 rounded-lg outline-none focus:border-teal-400" />
+                  </div>
+                </div>
+
+                <button 
+                  onClick={() => {
+                    alert('카드 결제가 성공적으로 완료되었습니다! 주문해 주셔서 감사합니다.');
+                    setIsPaymentPopupOpen(false);
+                  }}
+                  className="w-full bg-teal-500 text-white font-bold py-4 rounded-xl hover:bg-teal-600 transition-colors shadow-lg"
+                >
+                  {totalPrice.toLocaleString()}원 결제하기
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // -------------------------------------------------------------
+      // 5. 푸터 (Footer)
+      // -------------------------------------------------------------
+      const Footer = () => (
+        <footer className="bg-gray-50 border-t border-gray-200 text-gray-500 text-xs py-12 mt-20">
+          <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between gap-8">
+            <div>
+              <h2 className="text-xl font-black text-gray-300 mb-4" style={{ fontFamily: "'Nunito', sans-serif" }}>Year Mart</h2>
+              <p className="mb-1">당신의 일상에 귀여움을 더하는 피규어 스토어, 이어마트입니다.</p>
+              <p>상호명: (주)이어마트 | 대표자: 제미나이 | 사업자등록번호: 123-45-67890</p>
+              <p>통신판매업신고: 제2026-서울강남-1234호</p>
+              <p>주소: 서울특별시 강남구 귀여운로 123, 4층</p>
+              <p className="mt-4 text-gray-400">© 2026 Year Mart. All rights reserved.</p>
+            </div>
+            <div className="md:text-right">
+              <h3 className="font-bold text-gray-700 mb-2 text-sm">CUSTOMER CENTER</h3>
+              <p className="text-2xl font-bold text-gray-800 mb-2">1588-0000</p>
+              <p>MON-FRI 10:00 - 17:00</p>
+              <p>LUNCH 12:00 - 13:00</p>
+              <p>SAT, SUN, HOLIDAY OFF</p>
+              <div className="mt-4 flex gap-2 md:justify-end">
+                 <span className="cursor-pointer hover:text-gray-800">이용약관</span> | 
+                 <span className="cursor-pointer font-bold hover:text-gray-800">개인정보처리방침</span> | 
+                 <span className="cursor-pointer hover:text-gray-800">이용안내</span>
+              </div>
+            </div>
+          </div>
+        </footer>
+      );
+
+      return (
+        <div className="min-h-screen bg-white font-sans text-gray-800">
+          <Header />
+          <main className="animate-in fade-in duration-500">
+            {currentView === 'product' && <ProductDetail />}
+            {currentView === 'login' && <LoginView />}
+            {currentView === 'signup' && <SignupView />}
+            {currentView === 'profile' && <ProfileView />}
+            {currentView === 'cart' && <CartView />}
+          </main>
+          <Footer />
+          <PaymentPopup />
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
+```eof
+
+이제 새롭게 코드를 적용하시고 다음 테스트를 진행해 보세요.
+
+1. **회원가입**을 진행합니다.
+2. 장바구니에 물건을 담거나, 찜하기(하트)를 누릅니다.
+3. 브라우저의 **'새로고침(F5)'** 버튼을 눌러봅니다.
+4. 다시 장바구니나 프로필에 들어가 보면 **로그인 상태와 저장했던 정보들이 그대로 남아있는 것**을 확인하실 수 있습니다!
+
+(단, 인터넷 브라우저의 '방문 기록 및 쿠키 지우기'를 실행하면 이 작은 창고도 함께 비워지기 때문에 다시 가입을 해야 합니다.)
